@@ -72,10 +72,10 @@ const Glyph = {
 };
 
 const LOCKS = [
-    { id: 'key', name: 'Key', short: 'Key', hint: 'Opens for anyone holding this door\'s key, plus everyone on the list.' },
-    { id: 'keycard', name: 'Keycard', short: 'Card', hint: 'Opens for a card made for this door or its building, plus everyone on the list.' },
-    { id: 'keypad', name: 'Keypad', short: 'Keypad', hint: 'Anyone with the code gets in. People on the list don\'t need it.' },
-    { id: 'padlock', name: 'Padlock', short: 'Padlock', hint: 'A combination dial. Anyone with the combination gets in.' },
+    { id: 'key', name: 'Key', short: 'Key', hint: 'Opens for anyone holding this door\'s key, plus everyone on the list.', strict: 'Only people on the list get in, and only with this door\'s key.' },
+    { id: 'keycard', name: 'Keycard', short: 'Card', hint: 'Opens for a card made for this door or its building, plus everyone on the list.', strict: 'Only people on the list get in, and only with a card for this door or its building.' },
+    { id: 'keypad', name: 'Keypad', short: 'Keypad', hint: 'Anyone with the code gets in. People on the list don\'t need it.', strict: 'Only people on the list get in, and they type the code too.' },
+    { id: 'padlock', name: 'Padlock', short: 'Padlock', hint: 'A combination dial. Anyone with the combination gets in. People on the list don\'t need it.', strict: 'Only people on the list get in, and they need the combination too.' },
     { id: 'fingerprint', name: 'Fingerprint', short: 'Print', hint: 'Only people on the list. Nobody else gets in.' },
     { id: 'eye', name: 'Eye scanner', short: 'Eye', hint: 'Only people on the list. For the high-security rooms.' },
     { id: 'button', name: 'Button', short: 'Button', hint: 'People on the list press it to open. Same as most door locks.' },

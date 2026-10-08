@@ -283,7 +283,14 @@ const Console = (() => {
                 : `<div class="kv"><span class="k">Wall device</span><span class="v"><button class="b2 small" data-act="placeDevice">${Glyph.device}Put it on the wall</button></span></div>`;
         }
 
-        return `<div class="sect"><h4>Lock</h4><div class="devs">${tiles}</div><div class="hint">${esc(lockInfo(lock).hint)}</div>${extra}${pick}${device}</div>`;
+        return `<div class="sect"><h4>Lock</h4><div class="devs">${tiles}</div><div class="hint">${esc(lockHint(d))}</div>${extra}${pick}${device}</div>`;
+    }
+
+    function lockHint(d) {
+        const info = lockInfo(d.lock);
+        const a = d.access || {};
+        const listed = a.everyone || (a.jobs || []).length || (a.gangs || []).length || (a.civilians || []).length;
+        return d.strict && info.strict && listed ? info.strict : info.hint;
     }
 
     const STILL = {
