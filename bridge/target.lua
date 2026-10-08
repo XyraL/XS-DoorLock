@@ -51,7 +51,7 @@ function Target.AddPoint(key, coords, radius, options)
                 label = o.label,
                 distance = o.distance,
                 canInteract = o.canInteract and function() return o.canInteract() end or nil,
-                onSelect = function() o.onSelect() end,
+                onSelect = function() CreateThread(o.onSelect) end,
             }
         end
         Target.zones[key] = exports.ox_target:addSphereZone({ coords = coords, radius = radius, debug = Config.Debug, options = list })
@@ -64,7 +64,7 @@ function Target.AddPoint(key, coords, radius, options)
                 icon = o.icon,
                 label = o.label,
                 canInteract = o.canInteract and function() return o.canInteract() end or nil,
-                action = function() o.onSelect() end,
+                action = function() CreateThread(o.onSelect) end,
             }
         end
         exports['qb-target']:AddCircleZone(name, coords, radius, { name = name, debugPoly = Config.Debug, useZ = true }, { options = list, distance = reach })

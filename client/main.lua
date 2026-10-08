@@ -20,13 +20,19 @@ local function fetchDoors()
     if type(list) == 'table' then ClientDoors.Reset(list) end
 end
 
-CreateThread(function()
+local function sendInit()
     Ui.Send('init', {
         text = TextTable('ui_'),
         sounds = { enabled = Config.Sounds.enabled, volume = Config.Sounds.volume },
     })
+end
+
+CreateThread(function()
     while not NetworkIsSessionStarted() do Wait(250) end
+    sendInit()
     fetchDoors()
+    Wait(5000)
+    sendInit()
 end)
 
 RegisterNetEvent('XS-DoorLock:client:doors', function(list)
