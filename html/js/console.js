@@ -337,6 +337,7 @@ const Console = (() => {
                     <div class="meta" style="margin-top:10px;line-height:1.5">You can change any door on its own afterwards. Hover a row to see the door outlined in the world.</div>
                     <div class="kv" style="margin-top:12px"><span class="k">Put them in</span><span class="v"><select class="sel2" data-scan-building>${options(blds, S.scan.building)}</select></span></div>
                     ${S.scan.building === 'new' ? `<label class="field" style="margin:6px 0 0">${Glyph.building}<input data-scan-newname placeholder="Building name" value="${esc(S.scan.newName)}"></label>` : ''}
+                    ${copiedNote(d, true)}
                 </div>
                 <div class="dbody">${lockSection(d, true)}${whoSection(d)}${moreSection(d, true)}</div>
                 <div class="dfoot"><span class="note">${plural(count, 'door')} ticked</span><button class="b2 pri" data-act="scanAdd" ${count ? '' : 'disabled'}>${Glyph.plus}Add ${plural(count, 'door')}</button></div>`;
@@ -367,7 +368,7 @@ const Console = (() => {
                     </div>
                 </div>
             </div>
-            <div class="dbody">${lockSection(d, false)}${whoSection(d)}${doorSection(d)}${moreSection(d, false)}</div>
+            <div class="dbody">${!d.id ? copiedNote(d, false) : ''}${lockSection(d, false)}${whoSection(d)}${doorSection(d)}${moreSection(d, false)}</div>
             <div class="dfoot" id="dfoot"></div>`;
         renderFoot();
     }
@@ -477,9 +478,39 @@ const Console = (() => {
         };
     }
 
+    const COPY_FIELDS = ['lock', 'code', 'lockout', 'alarm', 'pickable', 'access', 'onDuty', 'autoLock', 'sound', 'reach', 'defaultLocked'];
+
+    function lastDoorIn(bid) {
+        if (typeof bid !== 'number') return null;
+        const list = inBuilding(bid);
+        if (!list.length) return null;
+        return list.reduce((a, b) => (b.id > a.id ? b : a));
+    }
+
+    function copySettings(target, from) {
+        COPY_FIELDS.forEach((k) => {
+            if (from[k] !== undefined && from[k] !== null) target[k] = clone(from[k]);
+        });
+        target.access = target.access || { jobs: [], gangs: [], civilians: [], everyone: false };
+        ['jobs', 'gangs', 'civilians'].forEach((k) => {
+            if (!Array.isArray(target.access[k])) target.access[k] = Object.values(target.access[k] || {});
+        });
+        target.copiedFrom = from.name;
+        return target;
+    }
+
+    function copiedNote(d, scan) {
+        if (!d.copiedFrom) return '';
+        const what = scan ? 'Every ticked door gets' : 'Set up like';
+        const tail = scan ? 'lock and people' : ': the same lock and the same people';
+        return `<div class="copied">${Glyph.copy}<span>${what} <b>${esc(d.copiedFrom)}</b>${scan ? '’s ' : ''}${tail}. Change anything you like.</span><button data-act="startBlank">Start blank</button></div>`;
+    }
+
     function newDraft(picked, type) {
         const t = typeInfo(type);
         const d = newTemplate();
+        const base = lastDoorIn(typeof S.building === 'number' ? S.building : null);
+        if (base) copySettings(d, base);
         return Object.assign(d, {
             id: null,
             name: 'New door',
@@ -841,6 +872,8 @@ const Console = (() => {
             if (!res || !res.ok) { toast('The scan failed.', false); return; }
             S.at = res.at || S.at;
             const template = newTemplate();
+            const base = lastDoorIn(typeof S.building === 'number' ? S.building : null);
+            if (base) copySettings(template, base);
             S.scan = {
                 results: (res.results || []).map((r) => Object.assign({}, r)),
                 template,
@@ -949,6 +982,14 @@ const Console = (() => {
             renderDrawer();
         },
         showCode: () => { S.showCode = !S.showCode; renderDrawer(); },
+        startBlank: () => {
+            const target = editing();
+            const blank = newTemplate();
+            COPY_FIELDS.forEach((k) => { target[k] = clone(blank[k]); });
+            delete target.copiedFrom;
+            if (!S.scan) setDirty();
+            renderDrawer();
+        },
         removeAccess: (el) => {
             const target = editing();
             target.access[el.dataset.kind].splice(Number(el.dataset.index), 1);

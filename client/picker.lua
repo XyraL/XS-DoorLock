@@ -112,32 +112,115 @@ local function fly(dt)
     SetFocusPosAndVel(pos.x, pos.y, pos.z, 0.0, 0.0, 0.0)
 end
 
-local function setOutline(entity)
+local MINT, AMBER, RED, BLUE = { 62, 224, 176 }, { 255, 195, 92 }, { 255, 97, 89 }, { 110, 168, 255 }
+local EDGES = { { 1, 2 }, { 2, 4 }, { 4, 3 }, { 3, 1 }, { 5, 6 }, { 6, 8 }, { 8, 7 }, { 7, 5 }, { 1, 5 }, { 2, 6 }, { 3, 7 }, { 4, 8 } }
+
+local function setOutline(entity, rgb)
     if outlined and outlined ~= entity and DoesEntityExist(outlined) then
         SetEntityDrawOutline(outlined, false)
     end
     outlined = entity
     if entity and entity ~= 0 then
-        SetEntityDrawOutlineColor(62, 224, 176, 255)
+        rgb = rgb or MINT
+        SetEntityDrawOutlineColor(rgb[1], rgb[2], rgb[3], 255)
         SetEntityDrawOutline(entity, true)
     end
 end
 
-local function looksLikeDoor(entity)
+local function isObject(entity)
     if not entity or entity == 0 or not DoesEntityExist(entity) or GetEntityType(entity) ~= 3 then return false end
-    if Devices.IsDevice(entity) then return false end
-    return true
+    return not Devices.IsDevice(entity)
 end
 
-local function nearestObject(at)
-    local best, bestDist = nil, 1.6
+function DoorLikely(entity)
+    local model = GetEntityModel(entity)
+    local at = GetEntityCoords(entity)
+    if DidHit((DoorSystemFindExistingDoor(at.x, at.y, at.z, model))) then return true end
+    local name = string.lower(GetEntityArchetypeName(entity) or '')
+    for _, hint in ipairs(Config.Scanner.nameHints or {}) do
+        if name:find(hint, 1, true) then return true end
+    end
+    return false
+end
+
+local function bestObject(at)
+    local door, doorDist = nil, 2.0
+    local any, anyDist = nil, 1.2
     for _, obj in ipairs(GetGamePool('CObject')) do
-        if looksLikeDoor(obj) then
+        if isObject(obj) then
             local dist = #(GetEntityCoords(obj) - at)
-            if dist < bestDist then best, bestDist = obj, dist end
+            if dist < doorDist and DoorLikely(obj) then door, doorDist = obj, dist end
+            if dist < anyDist then any, anyDist = obj, dist end
         end
     end
-    return best
+    return door or any
+end
+
+local function label(at, str, rgb)
+    SetDrawOrigin(at.x, at.y, at.z, 0)
+    SetTextScale(0.0, 0.34)
+    SetTextFont(4)
+    SetTextColour(rgb[1], rgb[2], rgb[3], 255)
+    SetTextOutline()
+    SetTextCentre(true)
+    BeginTextCommandDisplayText('STRING')
+    AddTextComponentSubstringPlayerName(str)
+    EndTextCommandDisplayText(0.0, 0.0)
+    ClearDrawOrigin()
+end
+
+local function corners(entity)
+    local min, max = GetModelDimensions(GetEntityModel(entity))
+    if not min or not max then return nil end
+    local list = {}
+    for _, z in ipairs({ min.z, max.z }) do
+        for _, y in ipairs({ min.y, max.y }) do
+            for _, x in ipairs({ min.x, max.x }) do
+                local p = GetOffsetFromEntityInWorldCoords(entity, x, y, z)
+                if not p then return nil end
+                list[#list + 1] = p
+            end
+        end
+    end
+    return list, max.x - min.x, max.y - min.y
+end
+
+local function tri(a, b, c, col)
+    DrawPoly(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, col[1], col[2], col[3], col[4])
+    DrawPoly(c.x, c.y, c.z, b.x, b.y, b.z, a.x, a.y, a.z, col[1], col[2], col[3], col[4])
+end
+
+local function face(c, i1, i2, i3, i4, col)
+    tri(c[i1], c[i2], c[i3], col)
+    tri(c[i1], c[i3], c[i4], col)
+end
+
+local function drawDoorBox(entity, rgb, text)
+    local c, sx, sy = corners(entity)
+    if not c then return end
+    for _, e in ipairs(EDGES) do
+        local a, b = c[e[1]], c[e[2]]
+        DrawLine(a.x, a.y, a.z, b.x, b.y, b.z, rgb[1], rgb[2], rgb[3], 255)
+    end
+    local fill = { rgb[1], rgb[2], rgb[3], 60 }
+    if sy <= sx then
+        face(c, 1, 2, 6, 5, fill)
+        face(c, 3, 4, 8, 7, fill)
+    else
+        face(c, 1, 3, 7, 5, fill)
+        face(c, 2, 4, 8, 6, fill)
+    end
+    if text then
+        local top = vector3((c[5].x + c[6].x + c[7].x + c[8].x) / 4, (c[5].y + c[6].y + c[7].y + c[8].y) / 4,
+            math.max(c[5].z, c[6].z, c[7].z, c[8].z) + 0.3)
+        label(top, text, rgb)
+    end
+end
+
+local function crosshair(rgb)
+    DrawRect(0.5, 0.5, 0.0022, 0.0039, rgb[1], rgb[2], rgb[3], 235)
+    DrawRect(0.5, 0.5, 0.012, 0.0012, rgb[1], rgb[2], rgb[3], 120)
+    DrawRect(0.5, 0.5, 0.0007, 0.021, rgb[1], rgb[2], rgb[3], 120)
 end
 
 function ClosedTransform(entity)
@@ -214,25 +297,48 @@ function Picker.PickDoors(count, title)
             local candidate
             local at, _, entity = aim(30.0)
             if at then
-                if looksLikeDoor(entity) then
+                if isObject(entity) then
                     candidate = entity
                 else
-                    candidate = nearestObject(at)
+                    candidate = bestObject(at)
                 end
             end
-            setOutline(candidate)
 
+            for i, pick in ipairs(picked) do
+                if pick.entity and DoesEntityExist(pick.entity) and pick.entity ~= candidate then
+                    drawDoorBox(pick.entity, BLUE, count > 1 and ('Picked %d of %d'):format(i, count) or nil)
+                end
+            end
+
+            local colour, sub = MINT, count > 1 and ('Door %d of %d'):format(#picked + 1, count) or 'Aim at the door'
             if candidate then
-                local c = GetEntityCoords(candidate)
-                DrawMarker(2, c.x, c.y, c.z + 2.4, 0, 0, 0, 180.0, 0, 0, 0.25, 0.25, 0.25, 62, 224, 176, 220, true, false, 2, false, nil, nil, false)
-            end
-            for _, pick in ipairs(picked) do
-                DrawMarker(28, pick.cx, pick.cy, pick.cz, 0, 0, 0, 0, 0, 0, 0.12, 0.12, 0.12, 255, 195, 92, 220, false, false, 2, false, nil, nil, false)
-            end
+                local existing = ClientDoors.FindByEntity(candidate)
+                local already = false
+                for _, pick in ipairs(picked) do
+                    if pick.entity == candidate then already = true end
+                end
 
-            local sub = count > 1 and ('Door %d of %d'):format(#picked + 1, count) or 'Aim at the door'
-            if warning and GetGameTimer() < warnUntil then sub = warning end
-            header(title or 'Pick the door', sub, (warning and GetGameTimer() < warnUntil) and { 255, 97, 89 } or { 62, 224, 176 },
+                if existing then
+                    colour, sub = RED, ('Already door #%d'):format(existing)
+                elseif already then
+                    colour, sub = BLUE, 'You picked this one already'
+                elseif DoorLikely(candidate) then
+                    colour, sub = MINT, 'On a door. Press Enter to pick it'
+                else
+                    colour, sub = AMBER, 'Might not be a door. Enter picks it anyway'
+                end
+
+                local name = GetEntityArchetypeName(candidate)
+                drawDoorBox(candidate, colour, (name and name ~= '') and name or nil)
+                setOutline(candidate, colour)
+            else
+                setOutline(nil)
+                colour = { 200, 208, 220 }
+            end
+            crosshair(colour)
+
+            if warning and GetGameTimer() < warnUntil then colour, sub = RED, warning end
+            header(title or 'Pick the door', sub, colour,
                 'WASD fly   Shift fast   Alt slow   Q/E up and down   Enter pick   Backspace cancel')
 
             if IsDisabledControlJustPressed(0, KEYS.confirm) and candidate then

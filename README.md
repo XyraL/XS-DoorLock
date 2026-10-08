@@ -69,7 +69,8 @@ Turn off any other door lock on the same doors. Two door locks on one door fight
 Type `/doors` to open the console.
 
 - **Scan building**: stand in the building and press it. Every door near you is numbered in the world. Untick anything that is not a door, rename them if you like, set the lock and who can open them, then add them all.
-- **Add door**: pick the kind of door, then aim at it and press Enter. Double doors need both halves.
+- **Add door**: pick the kind of door, then aim at it and press Enter. Double doors need both halves. The door you aim at gets a coloured box: green is a door, yellow might not be one, red is already set up.
+- **New doors copy the last one.** Adding or scanning doors in a building starts them with the lock, code and people of the last door you added there. Press **Start blank** to clear it.
 - **Pick a door** in the list or on the map to change it. Save when you are done.
 
 The lock and who can open it are the two things every door needs. The rest has sensible defaults.
