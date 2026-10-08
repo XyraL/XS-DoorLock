@@ -6,7 +6,9 @@ Config.Debug = false
 Config.Bridges = {
     framework = 'auto', -- 'auto', 'qbox' or 'qbcore'
     inventory = 'auto', -- 'auto', 'ox_inventory', 'qb-inventory', 'qs-inventory', 'ps-inventory', 'lj-inventory', 'codem-inventory' or 'core_inventory'
-    target = 'none',    -- 'none' draws a lock on the door and uses the interact key. 'ox_target' or 'qb-target' put doors on your target eye instead
+    -- 'auto' puts doors on the first target that is running: ox_target, qb-target, sleepless_interact, interact or qtarget.
+    -- Name one of those to force it, or 'none' to use the keys below instead.
+    target = 'auto',
 }
 
 Config.Admin = {
@@ -18,11 +20,12 @@ Config.Admin = {
 }
 
 Config.Interact = {
+    keys = 'auto',        -- 'auto' only uses the keys when no target is running. true keeps them on next to a target. false turns them off
     key = 'E',            -- default key to use a door. Players can change it in Settings > Key Bindings > FiveM
     pickKey = 'G',        -- default key to pick a lock when you carry a lockpick
+    icon = true,          -- a small lock on each door that shows if it is locked or open
     showDistance = 5.0,   -- the lock icon shows inside this many metres
     defaultReach = 2.0,   -- how close new doors need you to be
-    prompt = 'icon',      -- 'icon' draws a lock on the door, 'text' uses the help text in the corner
     animation = true,
 }
 

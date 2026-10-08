@@ -31,6 +31,7 @@ Walk into a building, press Scan building, and every door around you shows up nu
 - Building keycards that open every keycard door in a building
 - Keypads and padlocks lock out after too many wrong codes, with an alarm
 - Lockpicking on the locks you choose, with an ox_lib skill check
+- Works with ox_target, qb-target, sleepless_interact, interact or qtarget, or plain keys without one
 - Wall devices: a keypad, card reader or scanner prop goes on the wall next to the door
 - Single, double, sliding, double sliding and garage doors, plus vault doors and barrier arms that turn
 - Auto-lock, sounds, reach, hidden doors, and doors that stay open while unlocked
@@ -43,7 +44,7 @@ Walk into a building, press Scan building, and every door around you shows up nu
 - [ox_lib](https://github.com/overextended/ox_lib)
 - [oxmysql](https://github.com/overextended/oxmysql)
 - For keys and keycards: ox_inventory, qb-inventory, qs-inventory, ps-inventory or lj-inventory
-- Optional: ox_target or qb-target, if you want doors on the target eye
+- Optional: a target. ox_target, qb-target, sleepless_interact, interact and qtarget are picked up on their own
 
 ## Install
 
@@ -73,6 +74,14 @@ Type `/doors` to open the console.
 
 The lock and who can open it are the two things every door needs. The rest has sensible defaults.
 
+## Using doors
+
+With a target running, every door goes on it. Players aim at the door, or at its keypad or scanner, and pick the option: **Enter code**, **Scan finger**, **Swipe card**, **Unlock**, and **Pick the lock** when they carry a lockpick. ox_target, qb-target, sleepless_interact, interact and qtarget are found on their own. Set `Config.Bridges.target` to force one, or to `'none'`.
+
+Without a target, players walk up to a door and press **E**, or **G** to pick the lock. Both can be rebound in Settings > Key Bindings > FiveM. `Config.Interact.keys = true` keeps the keys on next to a target too.
+
+A small lock on each door shows if it is locked or open. Turn it off with `Config.Interact.icon = false`.
+
 ## The locks
 
 | Lock | How it opens | Can be picked |
@@ -99,7 +108,7 @@ Keypad codes are 4 to 8 digits, padlocks have 4 wheels. Both are in `Config.Code
 
 ## Lockpicking
 
-Stand at a door that can be picked, carrying a lockpick, and press **G**. Players pass an ox_lib skill check to open it. A failed attempt can break the pick. The items, break chance and difficulty are in `Config.Items.lockpicks`.
+Carry a lockpick to a door that can be picked and choose **Pick the lock** on the target, or press **G** without one. Players pass an ox_lib skill check to open it. A failed attempt can break the pick. The items, break chance and difficulty are in `Config.Items.lockpicks`.
 
 Using a lockpick from the inventory near a door also works on servers that fire `lockpicks:UseLockpick`.
 
@@ -110,7 +119,6 @@ Using a lockpick from the inventory near a door also works on servers that fire 
 | `/doors` | Admins | Opens the console |
 | `/doordiag` | Admins | Prints what the script detected, and why the nearest door does or does not open for you |
 
-Players use doors with **E** and pick locks with **G**. Both can be rebound in Settings > Key Bindings > FiveM.
 
 ## Exports
 

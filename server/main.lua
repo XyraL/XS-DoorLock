@@ -68,6 +68,7 @@ RegisterCommand('doordiag', function(src)
         Config.Items.keycard, tostring(Inv.Exists(Config.Items.keycard))))
 
     if src <= 0 then return end
+    TriggerClientEvent('XS-DoorLock:client:diag', src)
 
     local job, gang = Framework.GetJob(src), Framework.GetGang(src)
     say(src, ('you: citizenid=%s job=%s grade=%s duty=%s gang=%s grade=%s'):format(

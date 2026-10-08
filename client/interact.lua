@@ -160,11 +160,27 @@ function Interact.PickNearest()
     if door then Interact.Pick(door) end
 end
 
+local ICONS = {
+    key = 'fas fa-key', keycard = 'fas fa-id-card', keypad = 'fas fa-keyboard', padlock = 'fas fa-lock',
+    fingerprint = 'fas fa-fingerprint', eye = 'fas fa-eye', button = 'fas fa-hand-pointer',
+}
+
+local function zoneRadius(door)
+    if door.device then return 0.45 end
+    local widest = 0.0
+    for _, e in ipairs(door.entities or {}) do
+        local min, max = GetModelDimensions(e.model)
+        if min and max then widest = math.max(widest, max.x - min.x, max.y - min.y) end
+    end
+    local leaves = math.max(1, #(door.entities or {}))
+    if widest <= 0.0 then return leaves > 1 and 1.2 or 0.8 end
+    return math.max(0.6, math.min(2.2, widest * leaves * 0.45))
+end
+
 local function addTarget(door)
-    local p = ClientDoors.Point(door)
-    Target.AddPoint(door.id, p, 0.7, {
+    Target.AddPoint(door.id, ClientDoors.Point(door), zoneRadius(door), {
         {
-            icon = door.state and 'fas fa-lock' or 'fas fa-lock-open',
+            icon = ICONS[door.lock] or 'fas fa-lock',
             label = LockVerb(door.lock, door.state),
             distance = door.reach or 2.0,
             onSelect = function() Interact.Use(ClientDoors.list[door.id]) end,
@@ -188,7 +204,7 @@ function Interact.Refresh()
     for _, door in pairs(ClientDoors.list) do addTarget(door) end
 end
 
-function Interact.StateChanged(door, src, via)
+function Interact.StateChanged(door)
     pickCache[door.id] = nil
     if Target.Enabled() then addTarget(door) end
 end
@@ -214,51 +230,70 @@ local function helpText(door, pickable)
     EndTextCommandDisplayHelp(0, false, false, -1)
 end
 
-if not Target.Enabled() then
-    RegisterCommand('+xs_doorlock_use', function() Interact.UseNearest() end, false)
-    RegisterCommand('-xs_doorlock_use', function() end, false)
-    RegisterKeyMapping('+xs_doorlock_use', Text('keybind_use'), 'keyboard', Config.Interact.key or 'E')
+local function promptLoop(useKeys)
+    RequestStreamedTextureDict(SPRITES, false)
 
-    RegisterCommand('+xs_doorlock_pick', function() Interact.PickNearest() end, false)
-    RegisterCommand('-xs_doorlock_pick', function() end, false)
-    RegisterKeyMapping('+xs_doorlock_pick', Text('keybind_pick'), 'keyboard', Config.Interact.pickKey or 'G')
+    while true do
+        local sleep = 400
 
-    CreateThread(function()
-        RequestStreamedTextureDict(SPRITES, false)
+        if not Ui.focus and not Picker.active and #ClientDoors.near > 0 then
+            local here = GetEntityCoords(PlayerPedId())
+            local show = Config.Interact.showDistance or 5.0
+            local best, bestDist
 
-        while true do
-            local sleep = 400
+            for _, door in ipairs(ClientDoors.near) do
+                local dist = #(here - ClientDoors.Point(door))
+                if dist <= show and (not bestDist or dist < bestDist) then best, bestDist = door, dist end
+            end
 
-            if not Ui.focus and not Picker.active and #ClientDoors.near > 0 then
-                local here = GetEntityCoords(PlayerPedId())
-                local show = Config.Interact.showDistance or 5.0
-                local best, bestDist
+            Interact.current = nil
+            if best then
+                sleep = 0
+                local inReach = bestDist <= (best.reach or 2.0)
+                if inReach then Interact.current = best end
 
-                for _, door in ipairs(ClientDoors.near) do
-                    local dist = #(here - ClientDoors.Point(door))
-                    if dist <= show and (not bestDist or dist < bestDist) then best, bestDist = door, dist end
-                end
-
-                Interact.current = nil
-                if best then
-                    sleep = 0
-                    local inReach = bestDist <= (best.reach or 2.0)
-                    if inReach then Interact.current = best end
-
-                    if not best.hidden then
-                        if Config.Interact.prompt ~= 'text' then
-                            drawIcon(ClientDoors.Point(best), best.state, inReach)
-                        end
-                        if inReach and not Interact.busy then
-                            helpText(best, canPick(best))
-                        end
+                if not best.hidden then
+                    if Config.Interact.icon ~= false then
+                        drawIcon(ClientDoors.Point(best), best.state, inReach)
+                    end
+                    if useKeys and inReach and not Interact.busy then
+                        helpText(best, canPick(best))
                     end
                 end
             end
-
-            Wait(sleep)
         end
-    end)
+
+        Wait(sleep)
+    end
+end
+
+function Interact.UsesKeys()
+    local keys = Config.Interact.keys
+    if keys == true then return true end
+    if keys == false then return false end
+    return not Target.Enabled()
+end
+
+function Interact.Setup()
+    if Interact.ready then return end
+    Interact.ready = true
+
+    local useKeys = Interact.UsesKeys()
+    if useKeys then
+        RegisterCommand('+xs_doorlock_use', function() Interact.UseNearest() end, false)
+        RegisterCommand('-xs_doorlock_use', function() end, false)
+        RegisterKeyMapping('+xs_doorlock_use', Text('keybind_use'), 'keyboard', Config.Interact.key or 'E')
+
+        RegisterCommand('+xs_doorlock_pick', function() Interact.PickNearest() end, false)
+        RegisterCommand('-xs_doorlock_pick', function() end, false)
+        RegisterKeyMapping('+xs_doorlock_pick', Text('keybind_pick'), 'keyboard', Config.Interact.pickKey or 'G')
+    end
+
+    if useKeys or Config.Interact.icon ~= false then
+        CreateThread(function() promptLoop(useKeys) end)
+    end
+
+    Interact.Refresh()
 end
 
 RegisterNetEvent('lockpicks:UseLockpick', function()

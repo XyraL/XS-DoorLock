@@ -30,6 +30,7 @@ end
 CreateThread(function()
     while not NetworkIsSessionStarted() do Wait(250) end
     sendInit()
+    Interact.Setup()
     fetchDoors()
     Wait(5000)
     sendInit()
@@ -49,6 +50,13 @@ end)
 
 RegisterNetEvent('XS-DoorLock:client:state', function(id, locked, src, via)
     ClientDoors.SetState(id, locked, src, via)
+end)
+
+RegisterNetEvent('XS-DoorLock:client:diag', function()
+    local loaded = 0
+    for _ in pairs(ClientDoors.list) do loaded = loaded + 1 end
+    TriggerEvent('chat:addMessage', { args = { 'XS-DoorLock', ('your game: target=%s keys=%s doors loaded=%d near you=%d'):format(
+        Target.Detect(), Interact.UsesKeys() and 'on' or 'off', loaded, #ClientDoors.near) } })
 end)
 
 RegisterNetEvent('XS-DoorLock:client:alarm', function(id, seconds)
