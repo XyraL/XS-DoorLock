@@ -56,8 +56,24 @@ function Access.OnList(src, door)
         end
     end
 
-    if Config.Admin.openAnyDoor and Framework.IsAdmin(src) then return true end
     return false
+end
+
+function Access.Bypass(src)
+    return Config.Admin.openAnyDoor == true and Framework.IsAdmin(src) == true
+end
+
+function Access.HasList(door)
+    local a = door.access or {}
+    return a.everyone == true or #(a.jobs or {}) > 0 or #(a.gangs or {}) > 0 or #(a.civilians or {}) > 0
+end
+
+function Access.Strict(door)
+    return door.strict == true and LockTypes.strict[door.lock] == true
+end
+
+local function shutOut(src, door)
+    return Access.Strict(door) and Access.HasList(door) and not Access.OnList(src, door) and not Access.Bypass(src)
 end
 
 function Access.Carries(src, door, kind)
@@ -103,7 +119,12 @@ function Access.Use(src, id)
     local left = lockedOut(door)
     if left then return { ok = false, reason = 'lockout', left = left } end
 
-    if Access.OnList(src, door) then return toggle(src, door, 'list') end
+    if Access.Bypass(src) then return toggle(src, door, 'list') end
+    if Access.Strict(door) then
+        if shutOut(src, door) then return { ok = false, reason = 'denied_list' } end
+    elseif Access.OnList(src, door) then
+        return toggle(src, door, 'list')
+    end
 
     local kind = LockTypes.item[door.lock]
     if kind then
@@ -130,6 +151,8 @@ function Access.Code(src, id, code)
     if not door or not LockTypes.code[door.lock] then return { ok = false, reason = 'door_missing' } end
     if throttled(src) then return { ok = false, reason = 'busy' } end
     if not Access.Near(src, door) then return { ok = false, reason = 'too_far' } end
+
+    if shutOut(src, door) then return { ok = false, reason = 'denied_list' } end
 
     local left = lockedOut(door)
     if left then return { ok = false, reason = 'lockout', left = left } end

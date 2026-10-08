@@ -27,6 +27,7 @@ Walk into a building, press Scan building, and every door around you shows up nu
 - Door scanner: finds the doors in a building, pairs double doors, sets them all up at once
 - Seven locks, each with its own screen when a player uses it
 - Access by job and rank, gang and rank, named civilians, or everyone, with an on-duty option
+- People on the list can skip the key, card or code, or still have to use it, per door
 - Keys and keycards as items. Change a lock and every old copy stops working
 - Building keycards that open every keycard door in a building
 - Keypads and padlocks lock out after too many wrong codes, with an alarm
@@ -90,12 +91,14 @@ A small lock on each door shows if it is locked or open. Turn it off with `Confi
 | Key | This door's key, or being on the list | Yes |
 | Keycard | A card for this door or its building, or being on the list | No |
 | Keypad | The code. People on the list skip it | No |
-| Padlock | The combination | Yes |
+| Padlock | The combination. People on the list skip it | Yes |
 | Fingerprint | Only people on the list | No |
 | Eye scanner | Only people on the list | No |
 | Button | People on the list press it | No |
 
 Each door can switch picking on or off. The defaults and the wall device for each lock are in `Config.Locks`.
+
+**Still use the lock.** People on a door's list skip its key, card, keypad or padlock. To make them use it too, turn on **Still type the code** under Who can open it (**Still swipe a card**, **Still need the key** or **Still need the combination** on the other locks). Then only people on the list get in, and they need the code, card or key like anyone else. If nobody is on the list, the code, card or key opens it for anyone. New doors start with the `strict` setting in `Config.Locks`.
 
 ## Keys and keycards
 

@@ -221,7 +221,7 @@ lib.callback.register('XS-DoorLock:admin:copy', function(src, fromId, toIds, par
                 input.lock, input.code, input.lockout, input.alarm, input.pickable = from.lock, from.code, from.lockout, from.alarm, from.pickable
             end
             if parts.access then
-                input.access, input.onDuty = from.access, from.onDuty
+                input.access, input.onDuty, input.strict = from.access, from.onDuty, from.strict
             end
             if parts.extras then
                 input.autoLock, input.sound, input.hidden, input.reach = from.autoLock, from.sound, from.hidden, from.reach

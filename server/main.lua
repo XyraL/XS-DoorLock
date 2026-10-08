@@ -100,8 +100,8 @@ RegisterCommand('doordiag', function(src)
     local canPick, why = Access.CanPick(src, best)
     say(src, ('nearest: #%d %s (%.1fm, reach %.1f) lock=%s %s'):format(
         best.id, best.name, bestDist, best.reach or 0, best.lock, best.state and 'locked' or 'open'))
-    say(src, ('on list=%s key=%s%s card=%s%s pick=%s'):format(
-        tostring(Access.OnList(src, best)),
+    say(src, ('on list=%s%s key=%s%s card=%s%s pick=%s'):format(
+        tostring(Access.OnList(src, best)), Access.Strict(best) and ' (still uses the lock)' or '',
         tostring(hasKey), staleKey and ' (old)' or '',
         tostring(hasCard), staleCard and ' (old)' or '',
         canPick and 'yes' or tostring(why)))

@@ -2,6 +2,7 @@ LockTypes = {
     order = { 'key', 'keycard', 'keypad', 'padlock', 'fingerprint', 'eye', 'button' },
     code = { keypad = true, padlock = true },
     item = { key = 'key', keycard = 'keycard' },
+    strict = { key = true, keycard = true, keypad = true, padlock = true },
 }
 
 for _, id in ipairs(LockTypes.order) do LockTypes[id] = true end

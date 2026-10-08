@@ -30,12 +30,15 @@ Config.Interact = {
 }
 
 -- pickable: what new doors with this lock start with. Each door can change it in the console.
+-- strict: what new doors start with for "Still use the lock". When it is on, people on the door's list
+--         still type the code, swipe a card or use the key, and nobody off the list gets in.
+--         Each door can change it in the console.
 -- device: the prop put on the wall next to the door. false for none. Any prop name works.
 Config.Locks = {
-    key         = { pickable = true,  device = false },
-    keycard     = { pickable = false, device = 'hei_prop_hei_securitypanel' },
-    keypad      = { pickable = false, device = 'prop_ld_keypad_01' },
-    padlock     = { pickable = true,  device = 'prop_cs_padlock' },
+    key         = { pickable = true,  strict = false, device = false },
+    keycard     = { pickable = false, strict = false, device = 'hei_prop_hei_securitypanel' },
+    keypad      = { pickable = false, strict = false, device = 'prop_ld_keypad_01' },
+    padlock     = { pickable = true,  strict = false, device = 'prop_cs_padlock' },
     fingerprint = { pickable = false, device = 'ch_prop_fingerprint_scanner_01a' },
     eye         = { pickable = false, device = 'ch_prop_fingerprint_scanner_01b' },
     button      = { pickable = false, device = false },

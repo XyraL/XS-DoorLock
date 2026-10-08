@@ -71,7 +71,7 @@ local function encode(door)
         type = door.type, lock = door.lock,
         entities = door.entities, center = door.center, device = door.device,
         access = door.access, onDuty = door.onDuty,
-        hidden = door.hidden, pickable = door.pickable, holdOpen = door.holdOpen,
+        hidden = door.hidden, pickable = door.pickable, holdOpen = door.holdOpen, strict = door.strict,
         alarm = door.alarm, defaultLocked = door.defaultLocked,
         autoLock = door.autoLock, reach = door.reach, rate = door.rate, angle = door.angle,
         sound = door.sound, lockout = door.lockout, code = door.code,
@@ -133,6 +133,8 @@ function Doors.Clean(input, existing)
     door.onDuty = input.onDuty == true
     door.hidden = input.hidden == true
     if input.pickable == nil then door.pickable = lockDefaults.pickable == true else door.pickable = input.pickable == true end
+    if input.strict == nil then door.strict = lockDefaults.strict == true else door.strict = input.strict == true end
+    if not LockTypes.strict[door.lock] then door.strict = false end
     door.holdOpen = input.holdOpen == true
     door.alarm = input.alarm ~= false
     door.defaultLocked = input.defaultLocked ~= false

@@ -286,6 +286,23 @@ const Console = (() => {
         return `<div class="sect"><h4>Lock</h4><div class="devs">${tiles}</div><div class="hint">${esc(lockInfo(lock).hint)}</div>${extra}${pick}${device}</div>`;
     }
 
+    const STILL = {
+        keypad: { label: 'Still type the code', on: 'type the code too', thing: 'the code', other: 'the code' },
+        padlock: { label: 'Still need the combination', on: 'need the combination too', thing: 'the combination', other: 'it' },
+        keycard: { label: 'Still swipe a card', on: 'swipe a card too', thing: 'a card', other: 'one' },
+        key: { label: 'Still need the key', on: 'need the key too', thing: 'the key', other: 'it' },
+    };
+
+    function stillRow(d, nobody) {
+        const s = STILL[d.lock];
+        if (!s || nobody) return '';
+        const hint = d.strict
+            ? `Only people on the list get in, and they ${s.on}.`
+            : `People on the list open it without ${s.thing}. Anyone else needs ${s.other}.`;
+        return `<div class="kv still"><span class="k">${esc(s.label)}</span><span class="v"><span class="sw ${d.strict ? 'on' : ''}" data-act="toggle" data-key="strict"></span></span></div>
+            <div class="hint still-hint">${hint}</div>`;
+    }
+
     function whoSection(d) {
         const a = d.access;
         const rows = accessRows(a);
@@ -295,7 +312,8 @@ const Console = (() => {
             ${rows}
             ${nobody ? `<div class="nobody">${codeLock ? 'Nobody is on the list, so only the ' + (d.lock === 'key' ? 'key' : d.lock === 'keycard' ? 'card' : 'code') + ' opens it.' : 'Nobody can open this door yet. Add a job, a gang or a person.'}</div>` : ''}
             <div class="addrow"><button data-act="addJob">${Glyph.plus}Job</button><button data-act="addGang">${Glyph.plus}Gang</button><button data-act="addCivilian">${Glyph.plus}Civilian</button>
-            <button data-act="toggle" data-key="access.everyone">${a.everyone ? Glyph.x : Glyph.plus}Everyone</button></div></div>`;
+            <button data-act="toggle" data-key="access.everyone">${a.everyone ? Glyph.x : Glyph.plus}Everyone</button></div>
+            ${stillRow(d, nobody)}</div>`;
     }
 
     function moreSection(d, template) {
@@ -470,7 +488,7 @@ const Console = (() => {
 
     function newTemplate() {
         return {
-            lock: 'button', code: '', alarm: true, pickable: !!lockDefaults('button').pickable,
+            lock: 'button', code: '', alarm: true, pickable: !!lockDefaults('button').pickable, strict: !!lockDefaults('button').strict,
             lockout: { tries: defaults().lockoutTries || 3, seconds: defaults().lockoutSeconds || 60 },
             access: { jobs: [], gangs: [], civilians: [], everyone: false }, onDuty: false,
             autoLock: 0, sound: 'auto', reach: defaults().reach || 2, defaultLocked: true, hidden: false,
@@ -478,7 +496,7 @@ const Console = (() => {
         };
     }
 
-    const COPY_FIELDS = ['lock', 'code', 'lockout', 'alarm', 'pickable', 'access', 'onDuty', 'autoLock', 'sound', 'reach', 'defaultLocked'];
+    const COPY_FIELDS = ['lock', 'code', 'lockout', 'alarm', 'pickable', 'strict', 'access', 'onDuty', 'autoLock', 'sound', 'reach', 'defaultLocked'];
 
     function lastDoorIn(bid) {
         if (typeof bid !== 'number') return null;
@@ -531,6 +549,7 @@ const Console = (() => {
         const before = target.lock;
         target.lock = id;
         target.pickable = !!lockDefaults(id).pickable;
+        target.strict = !!lockDefaults(id).strict;
         if ((before === 'keypad' || before === 'padlock') && before !== id) target.code = '';
         const model = lockDefaults(id).device;
         if (target.device) {
