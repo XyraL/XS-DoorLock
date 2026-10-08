@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XS-DoorLock</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/locks.css">
+    <link rel="stylesheet" href="css/console.css">
+</head>
+<body>
+    <div id="popup" class="popup hidden"></div>
+    <div id="codeScreen" class="code-screen hidden"></div>
+
+    <div id="console" class="console hidden">
+        <div class="app">
+            <aside class="side" id="side"></aside>
+            <main class="main">
+                <div class="top" id="mainHead"></div>
+                <div class="map" id="mapBox">
+                    <div id="mapEl"></div>
+                    <div class="shade"></div>
+                </div>
+                <div class="body" id="mainBody"></div>
+            </main>
+            <section class="drawer" id="drawer"></section>
+            <div class="modal-back hidden" id="modalBack"><div class="modal" id="modal"></div></div>
+            <div class="toast hidden" id="toast"></div>
+        </div>
+    </div>
+
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/devices.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/locks.js"></script>
+    <script src="js/satmap.js"></script>
+    <script src="js/console.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
