@@ -1,6 +1,7 @@
 ClientDoors = { list = {}, near = {} }
 
 local turning = {}
+local latching = {}
 
 local function hashFor(id, i)
     return joaat(('xs_doorlock_%d_%d'):format(id, i))
@@ -8,6 +9,27 @@ end
 
 local function typeOf(door)
     return DoorTypes[door.type] or DoorTypes.single
+end
+
+local function shut(hash)
+    return DidHit(IsDoorClosed(hash))
+end
+
+local function ajar(door)
+    for _, hash in ipairs(door.hashes or {}) do
+        if not shut(hash) then return true end
+    end
+    return false
+end
+
+local function watchLatch(door)
+    door.latch, door.latchSound = nil, nil
+    if door.state and door.hashes and #door.hashes > 0 then
+        door.latch = {}
+        latching[door.id] = door
+    else
+        latching[door.id] = nil
+    end
 end
 
 local function unregister(door)
@@ -21,6 +43,7 @@ local function unregister(door)
     end
     door.object = nil
     turning[door.id] = nil
+    latching[door.id] = nil
 end
 
 local function applyState(door)
@@ -37,6 +60,7 @@ local function applyState(door)
             DoorSystemSetHoldOpen(hash, door.holdOpen == true and not door.state)
         end
     end
+    watchLatch(door)
 end
 
 local function register(door)
@@ -61,6 +85,7 @@ local function register(door)
             DoorSystemSetHoldOpen(hash, door.holdOpen == true and not door.state)
         end
     end
+    watchLatch(door)
 end
 
 local function point(door)
@@ -110,10 +135,13 @@ function ClientDoors.SetState(id, locked, src, via)
     if not door then return end
 
     local changed = door.state ~= locked
+    local open = locked and not typeOf(door).auto and ajar(door)
     door.state = locked
     applyState(door)
 
-    if changed or via == 'admin' then Sounds.ForState(door, locked) end
+    if changed or via == 'admin' then
+        if open then door.latchSound = true else Sounds.ForState(door, locked) end
+    end
     Interact.StateChanged(door, src, via)
     if Admin and Admin.open then Ui.Send('console:state', { id = id, locked = locked }) end
 end
@@ -189,6 +217,38 @@ CreateThread(function()
         ClientDoors.near = near
         Devices.Tick(here)
         Wait(500)
+    end
+end)
+
+CreateThread(function()
+    while true do
+        local busy = false
+        for id, door in pairs(latching) do
+            if ClientDoors.list[id] ~= door or not door.state or not door.hashes then
+                latching[id] = nil
+            elseif (door.distance or 0) <= 80.0 then
+                busy = true
+                local done = true
+                for i, hash in ipairs(door.hashes) do
+                    if door.latch[i] == 'held' then
+                        DoorSystemSetDoorState(hash, 1, false, false)
+                        door.latch[i] = 'done'
+                    elseif door.latch[i] ~= 'done' and shut(hash) then
+                        DoorSystemSetDoorState(hash, 4, false, false)
+                        door.latch[i] = 'held'
+                    end
+                    if door.latch[i] ~= 'done' then done = false end
+                end
+                if done then
+                    latching[id] = nil
+                    if door.latchSound then
+                        door.latchSound = nil
+                        Sounds.ForState(door, true)
+                    end
+                end
+            end
+        end
+        Wait(busy and 0 or 250)
     end
 end)
 
