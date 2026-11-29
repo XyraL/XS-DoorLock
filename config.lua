@@ -41,7 +41,7 @@ Config.Locks = {
     padlock     = { pickable = true,  strict = false, device = 'prop_cs_padlock' },
     fingerprint = { pickable = false, device = 'ch_prop_fingerprint_scanner_01a' },
     eye         = { pickable = false, device = 'ch_prop_fingerprint_scanner_01b' },
-    button      = { pickable = false, device = false },
+    button      = { pickable = false, device = 'v_corp_cd_intercom' },
 }
 
 Config.Codes = {

@@ -1062,7 +1062,7 @@ const Console = (() => {
             const d = S.draft;
             const model = lockDefaults(d.lock).device;
             if (!model) return;
-            const res = await nui('console:placeDevice', { model, near: d.center });
+            const res = await nui('console:placeDevice', { model, near: d.center, entities: d.entities || [] });
             if (res && res.ok) {
                 d.device = res.device;
                 setDirty();

@@ -376,7 +376,32 @@ function Picker.PickDoors(count, title)
     return Citizen.Await(p)
 end
 
-function Picker.PlaceDevice(model, near)
+local DEVICE_REACH = 8.0
+
+local function deviceDistance(pos, near, entities)
+    local best
+    for _, e in ipairs(entities or {}) do
+        local model = tonumber(e.model)
+        if model and e.x and e.y and e.z then
+            local min, max = GetModelDimensions(model)
+            if min and max then
+                local r = math.rad(tonumber(e.h) or 0.0)
+                local dx, dy, dz = pos.x - e.x, pos.y - e.y, pos.z - e.z
+                local lx = dx * math.cos(r) + dy * math.sin(r)
+                local ly = -dx * math.sin(r) + dy * math.cos(r)
+                local ox = math.max(min.x - lx, 0.0, lx - max.x)
+                local oy = math.max(min.y - ly, 0.0, ly - max.y)
+                local oz = math.max(min.z - dz, 0.0, dz - max.z)
+                local d = math.sqrt(ox * ox + oy * oy + oz * oz)
+                if not best or d < best then best = d end
+            end
+        end
+    end
+    if best then return best end
+    return #(vector3(pos.x, pos.y, pos.z) - vector3(near.x, near.y, near.z))
+end
+
+function Picker.PlaceDevice(model, near, entities)
     if Picker.active then return nil end
 
     local hash = joaat(model)
@@ -429,8 +454,9 @@ function Picker.PlaceDevice(model, near)
                 last = { x = pos.x, y = pos.y, z = pos.z, h = h }
             end
 
-            local far = last and #(vector3(last.x, last.y, last.z) - vector3(near.x, near.y, near.z)) > 10.0
-            header('Place the ' .. model, far and 'Too far from the door' or 'Aim at the wall next to the door', far and { 255, 97, 89 } or { 62, 224, 176 },
+            local gap = last and deviceDistance(last, near, entities)
+            local far = gap and gap > DEVICE_REACH
+            header('Place the ' .. model, far and ('Too far from the door (%.1f m, %.0f m at most)'):format(gap, DEVICE_REACH) or 'Aim at the wall next to the door', far and { 255, 97, 89 } or { 62, 224, 176 },
                 'Scroll turn   F flip   Arrows up, down, in, out   Enter place   Backspace cancel')
 
             if IsDisabledControlJustPressed(0, KEYS.confirm) and last and not far then

@@ -130,7 +130,7 @@ RegisterNUICallback('console:placeDevice', function(data, cb)
     end
 
     hideForWorld()
-    local result = Picker.PlaceDevice(data.model, vector3(data.near.x + 0.0, data.near.y + 0.0, data.near.z + 0.0))
+    local result = Picker.PlaceDevice(data.model, vector3(data.near.x + 0.0, data.near.y + 0.0, data.near.z + 0.0), type(data.entities) == 'table' and data.entities or nil)
     backToConsole()
 
     if not result then

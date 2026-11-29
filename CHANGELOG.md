@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1] — 2026-11-29
+
+- Keypads and card readers for gates no longer say the door is too far
+- The button lock can be put on the wall too, as an intercom panel
+
+Replace everything except your config.lua. No SQL to run.
+
 ## [1.0.0] — 2026-10-08
 
 First release.

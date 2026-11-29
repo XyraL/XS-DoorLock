@@ -25,7 +25,11 @@ lib.callback.register('XS-DoorLock:admin:open', function(src)
     data.server = serverName()
     data.jobs = Framework.Jobs()
     data.gangs = Framework.Gangs()
-    data.locks = Config.Locks
+    data.locks = {}
+    for id, lock in pairs(Config.Locks) do
+        data.locks[id] = { pickable = lock.pickable, strict = lock.strict, device = lock.device }
+    end
+    if data.locks.button and not data.locks.button.device then data.locks.button.device = 'v_corp_cd_intercom' end
     data.defaults = {
         reach = Config.Interact.defaultReach,
         lockoutTries = Config.Codes.lockoutTries,
