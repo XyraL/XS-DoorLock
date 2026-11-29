@@ -138,7 +138,7 @@ RegisterNUICallback('console:placeDevice', function(data, cb)
     elseif result.error then
         cb({ ok = false, error = result.error })
     else
-        cb({ ok = true, device = { model = data.model, x = result.x, y = result.y, z = result.z, h = result.h } })
+        cb({ ok = true, device = { model = data.model, x = result.x, y = result.y, z = result.z, h = result.h, spin = result.spin, room = result.room } })
     end
 end)
 

@@ -62,6 +62,9 @@ lib.callback.register('XS-DoorLock:admin:saveDoor', function(src, input)
 
     local clean, err = Doors.Clean(input, existing)
     if not clean then return { ok = false, error = err } end
+    if type(input.device) == 'table' and not clean.device then
+        return { ok = false, error = 'The wall device is too far from the door. Move it closer.' }
+    end
 
     local saved
     if existing then

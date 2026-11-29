@@ -423,6 +423,7 @@ function Picker.PlaceDevice(model, near, entities)
     FreezeEntityPosition(ghost, true)
     SetModelAsNoLongerNeeded(hash)
 
+    local flat = Devices.IsFlat(hash)
     local p = promise.new()
     resolve = function(value) p:resolve(value) end
 
@@ -448,10 +449,17 @@ function Picker.PlaceDevice(model, near, entities)
                 if IsDisabledControlPressed(0, KEYS.pull) then depth = depth + 0.002 end
 
                 local pos = at + n * (0.01 + depth) + vector3(0.0, 0.0, lift)
-                local h = (heading + turn) % 360
-                SetEntityCoordsNoOffset(ghost, pos.x, pos.y, pos.z, false, false, false)
-                SetEntityHeading(ghost, h)
-                last = { x = pos.x, y = pos.y, z = pos.z, h = h }
+                local h, spin = (heading + turn) % 360, nil
+                if flat then h, spin = heading % 360, turn % 360 end
+
+                local origin, rot = Devices.Pose(hash, pos.x, pos.y, pos.z, h, spin)
+                SetEntityCoordsNoOffset(ghost, origin.x, origin.y, origin.z, false, false, false)
+                if rot then
+                    SetEntityRotation(ghost, rot.x, rot.y, rot.z, 2, true)
+                else
+                    SetEntityHeading(ghost, h)
+                end
+                last = { x = pos.x, y = pos.y, z = pos.z, h = h, spin = (spin and spin ~= 0) and spin or nil }
             end
 
             local gap = last and deviceDistance(last, near, entities)
@@ -460,6 +468,7 @@ function Picker.PlaceDevice(model, near, entities)
                 'Scroll turn   F flip   Arrows up, down, in, out   Enter place   Backspace cancel')
 
             if IsDisabledControlJustPressed(0, KEYS.confirm) and last and not far then
+                if GetInteriorFromEntity(ghost) ~= 0 then last.room = GetRoomKeyFromEntity(ghost) end
                 finish(last)
                 break
             end

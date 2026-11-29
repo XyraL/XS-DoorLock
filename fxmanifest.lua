@@ -5,7 +5,7 @@ lua54 'yes'
 name 'XS-DoorLock'
 author 'XyraL'
 description 'Door locks for Qbox and QBCore. Seven lock types, job, gang and civilian access, a door scanner and an admin console.'
-version '1.0.1'
+version '1.0.2'
 
 dependencies {
     'ox_lib',

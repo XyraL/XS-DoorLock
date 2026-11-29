@@ -115,8 +115,12 @@ function Doors.Clean(input, existing)
     if type(input.device) == 'table' then
         local p = point(input.device, true)
         local model = str(input.device.model, 64)
-        if p and model and model:match('^[%w_]+$') and distance(p, door.center) <= 12.0 then
+        if p and model and model:match('^[%w_]+$') and distance(p, door.center) <= 25.0 then
             p.model = model
+            local spin = tonumber(input.device.spin)
+            if spin and spin == spin and spin % 360 ~= 0 then p.spin = round(spin % 360, 1) end
+            local room = tonumber(input.device.room)
+            if room and room == math.floor(room) and room ~= 0 then p.room = math.floor(room) end
             door.device = p
         end
     end

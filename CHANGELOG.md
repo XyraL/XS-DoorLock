@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2] — 2026-11-29
+
+- Wall devices now show up inside buildings once placed
+- The button's intercom panel sits flat on the wall instead of sticking out
+- Saving says so when a wall device is too far from the door, instead of dropping it
+- The console reminds you to save after placing a wall device
+
+Replace everything except your config.lua. No SQL to run.
+
 ## [1.0.1] — 2026-11-29
 
 - Keypads and card readers for gates no longer say the door is too far

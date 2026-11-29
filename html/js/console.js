@@ -1067,6 +1067,7 @@ const Console = (() => {
                 d.device = res.device;
                 setDirty();
                 renderDrawer();
+                toast('Placed. Save the door to keep it.');
             } else if (res && res.error) toast(res.error, false);
         },
         removeDevice: () => { S.draft.device = null; setDirty(); renderDrawer(); },
